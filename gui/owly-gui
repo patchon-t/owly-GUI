@@ -149,9 +149,13 @@ if SETPRIV:
         SETPRIV = None
 
 
+def port_in_use(text):
+    return "Address already in use" in text or "os error 98" in text
+
+
 def friendly_error(text):
     """owly's error, said for people who don't use a terminal."""
-    if "Address already in use" in text or "os error 98" in text:
+    if port_in_use(text):
         return ("Another AirDrop receiver is already running, such as `owly receive` in a terminal "
                 "or Omdrop. Close it (or run `pkill -x owly`), then turn AirDrop on again.")
     return text
@@ -718,7 +722,8 @@ class MainWindow(Gtk.ApplicationWindow):
         busy = self.state in (STARTING, STOPPING)
         self.status_spinner.set_visible(busy)
         self.status_spinner.set_spinning(busy)
-        self.details_button.set_visible(bool(error))
+        blocked = self.state == ON and getattr(self, "receive_blocked", False)
+        self.details_button.set_visible(bool(error) or blocked)
         self._syncing = True
         self.switch.set_active(self.state in (STARTING, ON))
         self.switch.set_sensitive(self.state != STOPPING and self.owly is not None)
@@ -741,6 +746,13 @@ class MainWindow(Gtk.ApplicationWindow):
             self.status_icon.set_from_icon_name("network-wireless-acquiring-symbolic")
             self.status_title.set_text("Turning on…")
             self.status_sub.set_text("Your Wi-Fi may disconnect while AirDrop is on, depending on your card.")
+        elif self.state == ON and blocked:
+            self.status_icon.set_from_icon_name("dialog-warning-symbolic")
+            self.status_title.set_text("AirDrop is on for sending")
+            self.status_sub.set_text(
+                "Receiving is off here: another AirDrop receiver is already running on this computer, "
+                "such as Omdrop or `owly receive` in a terminal, and files sent to you go to it. "
+                "To receive here, close it and turn AirDrop off and on.")
         elif self.state == ON:
             self.status_icon.set_from_icon_name("network-wireless-signal-excellent-symbolic")
             self.status_title.set_text("AirDrop is on")
@@ -824,6 +836,7 @@ class MainWindow(Gtk.ApplicationWindow):
         if self.state in (STARTING, ON, STOPPING) or not self.owly:
             return
         self.apply_note.set_visible(False)
+        self.receive_blocked = False
         self.log.append("--- turning on")
         self.state = STARTING
         self.render()
@@ -882,8 +895,20 @@ class MainWindow(Gtk.ApplicationWindow):
         if proc is not self.receiver:
             return
         self.receiver = None
-        if self.state in (STARTING, ON) and not self.closing:
-            self.stop(error=friendly_error(proc.last_error() or "The receiver stopped."))
+        if self.state not in (STARTING, ON) or self.closing:
+            return
+        error = proc.last_error()
+        if port_in_use(error):
+            # Another receiver (Omdrop's, or an `owly receive` started
+            # elsewhere) has the port. Sending doesn't need it: stay on.
+            self.receive_blocked = True
+            self.log.append("--- receiving is off: another receiver has port 8771; sending still works")
+            if self.state == STARTING:
+                self.state = ON
+                self._browse_soon(0)
+            self.render()
+            return
+        self.stop(error=friendly_error(error or "The receiver stopped."))
 
     def stop(self, error=None):
         if self.state in (OFF, STOPPING):
