@@ -100,6 +100,10 @@ owly send --to "Jane's iPhone" photo.jpg
 
 Make sure you set your phone's Airdrop setting to "Everyone for 10 minutes".
 
+## Desktop app (no terminal)
+
+[`gui/`](gui/) has a small GTK 4 app, **AirDrop (Owly)**: one switch to turn AirDrop on and off, nearby devices to drag files onto, Accept/Decline pop-ups for incoming files, and **Send with AirDrop** in the right-click menu of Dolphin, Files/Nautilus and Nemo. Install Owly, then run `gui/install.sh` (no `sudo` needed). See [gui/README.md](gui/README.md).
+
 ## Desktop and script integration
 
 `owly browse --json`, `owly receive --json` and `owly radio up --json` provide JSON Lines events for frontends. The receiver reads acceptance decisions from stdin, so a frontend can ask before each incoming transfer. Normal interactive output remains the default. See [the JSON CLI interface](docs/cli-json.md) for event fields, process lifetime and examples.
