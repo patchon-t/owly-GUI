@@ -136,6 +136,27 @@ def rust_str(text):
     return text[1:-1] if len(text) >= 2 and text[0] == text[-1] == '"' else text
 
 
+# setpriv (util-linux) makes each child get SIGTERM if this app dies, so no
+# `owly receive` is left holding the port. It execs, so the pid is owly's.
+SETPRIV = GLib.find_program_in_path("setpriv")
+if SETPRIV:
+    try:
+        _ok, _out, _err, _status = GLib.spawn_sync(None, [SETPRIV, "--help"], None,
+                                                   GLib.SpawnFlags.DEFAULT, None, None)
+        if b"--pdeathsig" not in (_out or b"") + (_err or b""):
+            SETPRIV = None
+    except GLib.Error:
+        SETPRIV = None
+
+
+def friendly_error(text):
+    """owly's error, said for people who don't use a terminal."""
+    if "Address already in use" in text or "os error 98" in text:
+        return ("Another AirDrop receiver is already running, such as `owly receive` in a terminal "
+                "or Omdrop. Close it (or run `pkill -x owly`), then turn AirDrop on again.")
+    return text
+
+
 def find_owly():
     env = os.environ.get("OWLY_BIN")
     if env:
@@ -171,6 +192,8 @@ class Proc:
         self.exited = False
         self.success = False
         self._pending = 3  # stdout EOF, stderr EOF, exit
+        if SETPRIV:
+            argv = [SETPRIV, "--pdeathsig", "TERM", "--"] + list(argv)
         self.p = Gio.Subprocess.new(argv, flags)  # raises GLib.Error
         self._read(self.p.get_stdout_pipe(), self._on_stdout)
         self._read(self.p.get_stderr_pipe(), self._on_stderr)
@@ -829,7 +852,7 @@ class MainWindow(Gtk.ApplicationWindow):
         if was == STOPPING or self.closing:
             self._stopped()
             return
-        error = proc.last_error() or "The radio stopped."
+        error = friendly_error(proc.last_error() or "The radio stopped.")
         self._teardown()
         self.state = OFF
         self.render(error=error)
@@ -860,7 +883,7 @@ class MainWindow(Gtk.ApplicationWindow):
             return
         self.receiver = None
         if self.state in (STARTING, ON) and not self.closing:
-            self.stop(error=proc.last_error() or "The receiver stopped.")
+            self.stop(error=friendly_error(proc.last_error() or "The receiver stopped."))
 
     def stop(self, error=None):
         if self.state in (OFF, STOPPING):

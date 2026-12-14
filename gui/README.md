@@ -47,6 +47,9 @@ Closing the window turns AirDrop off.
 - **"AirDrop stopped" when turning on:** click **Show details**, or ☰ then
   **Check my Wi-Fi card…**, to see what Owly says about your card. Some
   cards aren't supported yet (see Owly's hardware table).
+- **"Another AirDrop receiver is already running":** something else holds
+  port 8771, such as `owly receive` left running in a terminal, or Omdrop.
+  Close it, or run `pkill -x owly` (owlyd isn't affected), then turn AirDrop on again.
 - **The iPhone doesn't see the computer:** your firewall may be blocking it.
   Allow TCP port 8771 on `awdl0`. Restarting the iPhone also helps sometimes.
 - **The iPhone isn't in the list:** unlock it and check AirDrop is set to
