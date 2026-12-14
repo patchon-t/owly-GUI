@@ -14,6 +14,7 @@ a device for those files. Set OWLY_BIN to use another owly binary.
 
 import json
 import os
+import re
 import signal
 import sys
 
@@ -105,6 +106,36 @@ class Settings:
         self._set("name", value)
 
 
+def supports_json(owly):
+    """owly 0.5.0 and older have no --json: the app reads their text then."""
+    try:
+        ok, out, err, _status = GLib.spawn_sync(None, [owly, "receive", "--help"], None,
+                                                GLib.SpawnFlags.DEFAULT, None, None)
+    except GLib.Error:
+        return True
+    text = (out or b"") + (err or b"")
+    # Only a help text that works and lacks --json means an old owly.
+    return _status != 0 or b"--json" in text or b"--dir" not in text
+
+
+# owly 0.5's text output (crates/owly-cli/src/{radio,airdrop}.rs at v0.5.0).
+RE_RADIO_UP = re.compile(r"^\S+ is up: ")
+RE_WANTS = re.compile(r'^(".*") \((".*")\) wants to send:$')
+RE_ITEM = re.compile(r'^  (".*?")(?: |$)')
+RE_BROWSED = re.compile(r'^(\S+)\s+(".*")\s+\((.+)\)$')
+
+
+def rust_str(text):
+    """A string Rust printed with {:?}."""
+    try:
+        value = json.loads(text)
+        if isinstance(value, str):
+            return value
+    except ValueError:
+        pass
+    return text[1:-1] if len(text) >= 2 and text[0] == text[-1] == '"' else text
+
+
 def find_owly():
     env = os.environ.get("OWLY_BIN")
     if env:
@@ -127,13 +158,14 @@ class Proc:
     on_event(dict); on_exit(proc) runs once the process has exited and both
     of its outputs are read."""
 
-    def __init__(self, argv, on_event=None, on_exit=None, stdin=False):
+    def __init__(self, argv, on_event=None, on_exit=None, stdin=False, on_line=None):
         flags = Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
         if stdin:
             flags |= Gio.SubprocessFlags.STDIN_PIPE
         self.argv = argv
         self.on_event = on_event
         self.on_exit = on_exit
+        self.on_line = on_line  # on_line("out" or "err", line), for owly 0.5's text output
         self.stdout_lines = []
         self.stderr_lines = []
         self.exited = False
@@ -141,7 +173,7 @@ class Proc:
         self._pending = 3  # stdout EOF, stderr EOF, exit
         self.p = Gio.Subprocess.new(argv, flags)  # raises GLib.Error
         self._read(self.p.get_stdout_pipe(), self._on_stdout)
-        self._read(self.p.get_stderr_pipe(), self.stderr_lines.append)
+        self._read(self.p.get_stderr_pipe(), self._on_stderr)
         self.p.wait_async(None, self._on_wait)
 
     def _read(self, stream, handle):
@@ -170,12 +202,23 @@ class Proc:
                 line = bytes(buf[:i])
                 del buf[:i + 1]
                 emit(line)
+            # owly 0.5's receiver asks "accept? [y/N] " with no newline.
+            if buf.endswith(b"[y/N] "):
+                emit(bytes(buf))
+                buf.clear()
             src.read_bytes_async(65536, GLib.PRIORITY_DEFAULT, None, done)
 
         stream.read_bytes_async(65536, GLib.PRIORITY_DEFAULT, None, done)
 
+    def _on_stderr(self, line):
+        self.stderr_lines.append(line)
+        if self.on_line:
+            self.on_line("err", line)
+
     def _on_stdout(self, line):
         self.stdout_lines.append(line)
+        if self.on_line:
+            self.on_line("out", line)
         if not self.on_event or not line.startswith("{"):
             return
         try:
@@ -200,11 +243,14 @@ class Proc:
             self.on_exit(self)
 
     def write_json(self, obj):
+        self.write_line(json.dumps(obj))
+
+    def write_line(self, text):
         pipe = self.p.get_stdin_pipe()
         if pipe is None or self.exited:
             return
         try:
-            pipe.write_all((json.dumps(obj) + "\n").encode(), None)
+            pipe.write_all((text + "\n").encode(), None)
             pipe.flush(None)
         except GLib.Error as e:
             print("owly-gui: write to receiver failed:", e.message, file=sys.stderr)
@@ -443,6 +489,9 @@ class RequestWindow(Gtk.Window):
         self.bar.set_fraction(max(0.0, self.left / self.timeout))
         if self.left <= 0:
             self._tick = 0
+            if self.win.legacy:
+                # owly 0.5 stops waiting by itself and says only "timed out".
+                self.win._close_request(self.req_id)
             return False  # the receiver withdraws it, and we close then
         return True
 
@@ -473,6 +522,11 @@ class MainWindow(Gtk.ApplicationWindow):
         self.app = app
         self.settings = app.settings
         self.owly = find_owly()
+        self.legacy = bool(self.owly) and not supports_json(self.owly)
+        self._legacy_id = 0
+        self._legacy_items = None  # items of the request being read
+        self._legacy_paths = []
+        self._legacy_flush = 0
         self._choosers = set()
 
         self.state = OFF
@@ -751,8 +805,12 @@ class MainWindow(Gtk.ApplicationWindow):
         self.state = STARTING
         self.render()
         try:
-            self.radio = Proc([self.owly, "radio", "up", "--json"],
-                              on_event=self._on_radio_event, on_exit=self._on_radio_exit)
+            if self.legacy:
+                self.radio = Proc([self.owly, "radio", "up"], on_exit=self._on_radio_exit,
+                                  on_line=self._legacy_radio_line)
+            else:
+                self.radio = Proc([self.owly, "radio", "up", "--json"],
+                                  on_event=self._on_radio_event, on_exit=self._on_radio_exit)
         except GLib.Error as e:
             self.radio = None
             self.state = OFF
@@ -781,12 +839,18 @@ class MainWindow(Gtk.ApplicationWindow):
     def _start_receiver(self):
         folder = self.settings.folder
         os.makedirs(folder, exist_ok=True)
-        argv = self._owly_args("receive", "--json", "--dir", folder)
+        argv = self._owly_args("receive", "--dir", folder)
+        if not self.legacy:
+            argv.insert(2, "--json")
         if not self.settings.ask:
             argv.append("--accept")
         try:
-            self.receiver = Proc(argv, on_event=self._on_receiver_event,
-                                 on_exit=self._on_receiver_exit, stdin=True)
+            if self.legacy:
+                self.receiver = Proc(argv, on_exit=self._on_receiver_exit, stdin=True,
+                                     on_line=self._legacy_receive_line)
+            else:
+                self.receiver = Proc(argv, on_event=self._on_receiver_event,
+                                     on_exit=self._on_receiver_exit, stdin=True)
         except GLib.Error as e:
             self.stop(error=e.message)
 
@@ -872,7 +936,7 @@ class MainWindow(Gtk.ApplicationWindow):
         elif kind == "received":
             self._close_request(req_id)
             paths = [str(p) for p in ev.get("paths") or []]
-            sender = self.senders.pop(req_id, "Someone")
+            sender = self.senders.get(req_id, "Someone")
             for path in paths:
                 self._add_received(os.path.basename(path), "From " + sender, Gio.File.new_for_path(path).get_uri())
             if paths:
@@ -885,7 +949,7 @@ class MainWindow(Gtk.ApplicationWindow):
                 self.app.send_notification("received-{}".format(req_id), n)
         elif kind == "urls":
             self._close_request(req_id)
-            sender = self.senders.pop(req_id, "Someone")
+            sender = self.senders.get(req_id, "Someone")
             for url in [str(u) for u in ev.get("urls") or []]:
                 self._add_received(url, "Link from " + sender, url)
                 n = Gio.Notification.new("{} sent a link".format(sender))
@@ -894,7 +958,7 @@ class MainWindow(Gtk.ApplicationWindow):
                 self.app.send_notification("url-{}".format(req_id), n)
         elif kind == "failed":
             self._close_request(req_id)
-            sender = self.senders.pop(req_id, "Someone")
+            sender = self.senders.get(req_id, "Someone")
             reason = str(ev.get("reason") or "unknown error")
             self.notify_user("Couldn't receive from {}".format(sender), reason)
 
@@ -902,7 +966,11 @@ class MainWindow(Gtk.ApplicationWindow):
         if req_id not in self.requests:
             return
         self._close_request(req_id)
-        if self.receiver:
+        if not self.receiver:
+            return
+        if self.legacy:
+            self.receiver.write_line("y" if accept else "n")
+        else:
             self.receiver.write_json({"id": req_id, "accept": bool(accept)})
 
     def _close_request(self, req_id):
@@ -937,6 +1005,67 @@ class MainWindow(Gtk.ApplicationWindow):
         self.received_head.set_visible(True)
         self.received_list.set_visible(True)
 
+    # ---- owly 0.5: text output turned into the JSON interface's events
+
+    def _legacy_radio_line(self, stream, line):
+        if stream == "err" and (RE_RADIO_UP.match(line) or line.startswith("peers:")):
+            self._on_radio_event({"event": "ready"})
+
+    def _legacy_receive_line(self, stream, line):
+        ev = self._on_receiver_event
+        if stream == "out":
+            line = line.strip()
+            if not line:
+                return
+            if line.startswith('"'):
+                ev({"event": "urls", "id": self._legacy_id, "urls": [rust_str(line)]})
+                return
+            # One path a line: gather a transfer's files into one event.
+            self._legacy_paths.append(line)
+            if self._legacy_flush:
+                GLib.source_remove(self._legacy_flush)
+            self._legacy_flush = GLib.timeout_add(400, self._legacy_flush_timer)
+            return
+        m = RE_WANTS.match(line)
+        if line.startswith("receiving as "):
+            ev({"event": "ready"})
+        elif m:
+            self._legacy_flush_paths()
+            self._legacy_id += 1
+            self._legacy_items = []
+            self.senders[self._legacy_id] = rust_str(m.group(1))
+        elif self._legacy_items is not None and RE_ITEM.match(line):
+            self._legacy_items.append(rust_str(RE_ITEM.match(line).group(1)))
+        elif line.startswith("accept? [y/N]") and self._legacy_items is not None:
+            items, self._legacy_items = self._legacy_items, None
+            # It waits 15 s; close our prompt a little sooner so a late
+            # answer can't reach the next request.
+            ev({"event": "request", "id": self._legacy_id,
+                "sender": self.senders.get(self._legacy_id, "Someone"), "items": items, "timeout": 13})
+        elif line.strip() in ("timed out", "the request was withdrawn"):
+            self._legacy_items = None
+            ev({"event": "withdrawn", "id": self._legacy_id})
+        elif line.startswith("transfer failed: "):
+            ev({"event": "failed", "id": self._legacy_id, "reason": line[len("transfer failed: "):]})
+
+    def _legacy_flush_timer(self):
+        self._legacy_flush = 0
+        return self._legacy_flush_paths()
+
+    def _legacy_flush_paths(self):
+        if self._legacy_flush:
+            GLib.source_remove(self._legacy_flush)
+            self._legacy_flush = 0
+        if self._legacy_paths:
+            paths, self._legacy_paths = self._legacy_paths, []
+            self._on_receiver_event({"event": "received", "id": self._legacy_id, "paths": paths})
+        return False
+
+    def _legacy_browse_line(self, stream, line):
+        m = RE_BROWSED.match(line.strip()) if stream == "out" else None
+        if m:
+            self._on_browse_event({"event": "receiver", "id": m.group(1), "name": rust_str(m.group(2))})
+
     # ---- browsing
 
     def _browse_soon(self, seconds):
@@ -954,8 +1083,12 @@ class MainWindow(Gtk.ApplicationWindow):
         if self.state != ON or self.browser or self.sender or self.queued_send:
             return
         try:
-            self.browser = Proc(self._owly_args("browse", "--json", "--seconds", str(BROWSE_SECONDS)),
-                                on_event=self._on_browse_event, on_exit=self._on_browse_exit)
+            if self.legacy:
+                self.browser = Proc(self._owly_args("browse", "--seconds", str(BROWSE_SECONDS)),
+                                    on_exit=self._on_browse_exit, on_line=self._legacy_browse_line)
+            else:
+                self.browser = Proc(self._owly_args("browse", "--json", "--seconds", str(BROWSE_SECONDS)),
+                                    on_event=self._on_browse_event, on_exit=self._on_browse_exit)
         except GLib.Error as e:
             self.log.append("[browse] " + e.message)
             self._browse_soon(5)
@@ -1044,7 +1177,13 @@ class MainWindow(Gtk.ApplicationWindow):
         if proc is not self.sender:
             return
         self.sender = None
-        self._send_finished(row, proc.success, proc.last_error(), paths)
+        error = proc.last_error()
+        outcome = proc.stdout_lines[-1].strip() if proc.stdout_lines else ""
+        if outcome == "declined":
+            error = "{} declined.".format(row.name)
+        elif outcome.startswith("failed:"):
+            error = outcome[len("failed:"):].strip()
+        self._send_finished(row, proc.success, error, paths)
 
     def _send_finished(self, row, ok, error, paths):
         row.set_sending(False)
