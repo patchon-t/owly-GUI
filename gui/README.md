@@ -54,6 +54,7 @@ Closing the window turns AirDrop off.
 
 ## Details
 
+- **Owly versions:** works with Owly 0.5.0 (today's packages) and newer. With 0.5.0 it reads Owly's normal text output; newer versions use the `--json` interface.
 - **Requirements:** Python 3 with GTK 4 (`python3-gi` and `gir1.2-gtk-4.0` on
   Debian/Ubuntu). libadwaita is used for styling when present.
 - **Settings file:** `~/.config/owly-gui/settings.ini`.
