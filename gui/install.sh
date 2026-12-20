@@ -47,6 +47,13 @@ if ! python3 -c 'import gi; gi.require_version("Gtk", "4.0"); from gi.repository
   exit 1
 fi
 
+if ! python3 -c 'import gi; gi.require_foreign("cairo")' 2>/dev/null; then
+  echo "Tip: for the radar and progress rings, also install Python's cairo bindings:"
+  echo "  Debian/Ubuntu: sudo apt install python3-gi-cairo   Fedora: sudo dnf install python3-gobject"
+  echo "  Arch: sudo pacman -S python-cairo                  openSUSE: sudo zypper install python3-gobject-cairo"
+  echo
+fi
+
 mkdir -p "$BIN" "$(dirname "$APPS")" "$(dirname "$ICON")"
 install -m 755 "$HERE/owly-gui" "$EXE"
 install -m 644 "$HERE/data/owly-gui.svg" "$ICON"
