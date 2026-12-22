@@ -5,9 +5,13 @@ It drives the `owly` command through its JSON interface (docs/cli-json.md),
 or owly 0.5.0's text output:
 
     owly radio up --json        held only while AirDrop is in use
-    owly receive --json --dir   while "Everyone for 10 minutes" is on
+    owly receive --json --dir   while you're discoverable (to everyone, or to
+                                known devices: the app declines the others)
     owly browse --json          repeated, to show nearby devices
-    owly send --to ID -- FILES  one per send
+    owly send --to ID -- FILES  one per send (--url for links)
+
+The interface is in English or Thai, following the system language
+(LANGUAGE/LANG) or the Language setting.
 
 The radio (and, on most cards, the Wi-Fi) is taken only while someone may
 send to you or you're sharing, and given back after 3 idle minutes.
@@ -50,9 +54,278 @@ except (ValueError, ImportError):
     Adw = None
     BaseApplication = Gtk.Application
 
+
+# ---- translations
+
+LANGUAGES = [("auto", "Automatic"), ("en", "English"), ("th", "ไทย")]
+TRANSLATIONS = {}
+THAI = {
+    "AirDrop's blue rings, rising from the bottom of the window.":
+        "วงแหวนสีฟ้าของ AirDrop ที่ลอยขึ้นจากด้านล่างของหน้าต่าง",
+    "Click to send files to {}, or drop files here":
+        "คลิกเพื่อส่งไฟล์ให้ {} หรือลากไฟล์มาวางที่นี่",
+    "Asks whether to accept one incoming transfer, as AirDrop does.":
+        "ถามว่าจะรับสิ่งที่ส่งเข้ามาหรือไม่ เหมือน AirDrop",
+    "Decline":
+        "ปฏิเสธ",
+    "Accept":
+        "ยอมรับ",
+    "{} items":
+        "{} รายการ",
+    "something":
+        "บางอย่าง",
+    "<b>{}</b> would like to share {}.":
+        "<b>{}</b> ต้องการแชร์ {}",
+    "{} would like to share {}":
+        "{} ต้องการแชร์ {}",
+    "\n…and {} more":
+        "\n…และอีก {} รายการ",
+    "{} and {} more":
+        "{} และอีก {} รายการ",
+    "Remember this device as known":
+        "จำอุปกรณ์นี้ไว้เป็นอุปกรณ์ที่รู้จัก",
+    "No One":
+        "ไม่มีใคร (ปิดการรับ)",
+    "Known Devices for 10 minutes":
+        "อุปกรณ์ที่รู้จักเป็นเวลา 10 นาที",
+    "Everyone for 10 minutes":
+        "ทุกคนเป็นเวลา 10 นาที",
+    "Everyone for 1 hour":
+        "ทุกคนเป็นเวลา 1 ชั่วโมง",
+    "+10 min":
+        "+10 นาที",
+    "Stay discoverable 10 minutes longer":
+        "ให้ค้นพบได้นานขึ้นอีก 10 นาที",
+    "Share files, a link or the clipboard":
+        "แชร์ไฟล์ ลิงก์ หรือคลิปบอร์ด",
+    "Share…":
+        "แชร์…",
+    "Files…":
+        "ไฟล์…",
+    "Link…":
+        "ลิงก์…",
+    "Clipboard":
+        "คลิปบอร์ด",
+    "Settings":
+        "การตั้งค่า",
+    "Received files":
+        "ไฟล์ที่ได้รับ",
+    "Cancel":
+        "ยกเลิก",
+    "Look for Devices":
+        "ค้นหาอุปกรณ์",
+    "Try Again":
+        "ลองอีกครั้ง",
+    "Show Details":
+        "แสดงรายละเอียด",
+    "Allow me to be discovered by:":
+        "ให้ค้นพบฉันได้โดย:",
+    "Turn Off AirDrop Now":
+        "ปิด AirDrop ตอนนี้",
+    "Received":
+        "ที่ได้รับ",
+    "Nothing received yet.":
+        "ยังไม่ได้รับอะไรเลย",
+    "Open Received Folder":
+        "เปิดโฟลเดอร์ที่ได้รับ",
+    "Save received files to":
+        "บันทึกไฟล์ที่ได้รับไว้ที่",
+    "Ask before accepting files":
+        "ถามก่อนรับไฟล์",
+    "Name others see":
+        "ชื่อที่คนอื่นเห็น",
+    "Takes effect the next time AirDrop turns on.":
+        "มีผลครั้งถัดไปที่ AirDrop เปิด",
+    "Language":
+        "ภาษา",
+    "Automatic":
+        "อัตโนมัติ",
+    "Takes effect the next time you open AirDrop.":
+        "มีผลเมื่อเปิด AirDrop ครั้งถัดไป",
+    "Known Devices…":
+        "อุปกรณ์ที่รู้จัก…",
+    "Check my Wi-Fi card…":
+        "ตรวจการ์ด Wi-Fi ของฉัน…",
+    "Show log…":
+        "แสดงบันทึก…",
+    "About":
+        "เกี่ยวกับ",
+    "Save Received Files To":
+        "บันทึกไฟล์ที่ได้รับไว้ที่",
+    "Choose Files":
+        "เลือกไฟล์",
+    "Copy":
+        "คัดลอก",
+    "Close":
+        "ปิด",
+    "Owly isn't installed":
+        "ยังไม่ได้ติดตั้ง Owly",
+    "This app needs Owly to talk to your Wi-Fi card. Install it from github.com/t4t5/owly, then open AirDrop again.":
+        "แอปนี้ต้องใช้ Owly เพื่อคุยกับการ์ด Wi-Fi ติดตั้งได้จาก github.com/t4t5/owly แล้วเปิด AirDrop อีกครั้ง",
+    "AirDrop couldn't turn on":
+        "เปิด AirDrop ไม่สำเร็จ",
+    "Share files instantly with iPhones, iPads and Macs nearby. Drop files here, click Share, or look for devices.":
+        "แชร์ไฟล์กับ iPhone, iPad และ Mac ที่อยู่ใกล้ๆ ได้ทันที ลากไฟล์มาวางที่นี่ กด แชร์ หรือค้นหาอุปกรณ์",
+    "Turning on AirDrop…":
+        "กำลังเปิด AirDrop…",
+    "Turning off AirDrop…":
+        "กำลังปิด AirDrop…",
+    "Giving your Wi-Fi back.":
+        "กำลังคืน Wi-Fi ให้คุณ",
+    "Looking for nearby devices…":
+        "กำลังค้นหาอุปกรณ์ใกล้เคียง…",
+    "On the iPhone: open Control Centre, press and hold the network buttons, tap AirDrop and choose “Everyone for 10 minutes”.":
+        "บน iPhone: เปิดศูนย์ควบคุม กดค้างที่กลุ่มปุ่มเครือข่าย แตะ AirDrop แล้วเลือก “ทุกคนเป็นเวลา 10 นาที”",
+    "Discoverable by everyone nearby · {} left":
+        "ทุกคนใกล้ๆ ค้นพบคุณได้ · เหลือ {}",
+    "Only known devices can send to you · {} left":
+        "เฉพาะอุปกรณ์ที่รู้จักส่งให้คุณได้ · เหลือ {}",
+    "Getting ready to receive… · {} left":
+        "กำลังเตรียมรับ… · เหลือ {}",
+    "Ready to send. Nobody can send to you.":
+        "พร้อมส่ง ไม่มีใครส่งให้คุณได้",
+    "Ready to send · turns off in {} if unused":
+        "พร้อมส่ง · จะปิดเองใน {} ถ้าไม่ได้ใช้",
+    "Your Wi-Fi stays connected while AirDrop is on.":
+        "Wi-Fi ยังเชื่อมต่ออยู่ขณะที่ AirDrop เปิด",
+    "Your Wi-Fi card can't do AirDrop and Wi-Fi at the same time, so Wi-Fi pauses while AirDrop is on and comes back as soon as it turns off.":
+        "การ์ด Wi-Fi ของคุณใช้ AirDrop กับ Wi-Fi พร้อมกันไม่ได้ Wi-Fi จึงหยุดชั่วคราวขณะ AirDrop เปิด และกลับมาทันทีที่ปิด",
+    "Depending on your Wi-Fi card, Wi-Fi may pause while AirDrop is on.":
+        "Wi-Fi อาจหยุดชั่วคราวขณะ AirDrop เปิด ขึ้นอยู่กับการ์ด Wi-Fi ของคุณ",
+    "<b>Share {}</b>\nClick a device below to send.":
+        "<b>แชร์ {}</b>\nคลิกอุปกรณ์ด้านล่างเพื่อส่ง",
+    "<b>Share a link</b>\n{}":
+        "<b>แชร์ลิงก์</b>\n{}",
+    "{} files":
+        "{} ไฟล์",
+    "Receiving is off again. Nobody can send to you now.":
+        "ปิดการรับแล้ว ตอนนี้ไม่มีใครส่งให้คุณได้",
+    "Log":
+        "บันทึก",
+    "Nothing logged yet.":
+        "ยังไม่มีบันทึก",
+    "Wi-Fi card check":
+        "ตรวจการ์ด Wi-Fi",
+    "Checking…":
+        "กำลังตรวจ…",
+    "No output.":
+        "ไม่มีผลลัพธ์",
+    "AirDrop for Linux, on top of Owly.":
+        "AirDrop สำหรับ Linux ทำงานบน Owly",
+    "The radio stopped.":
+        "วิทยุหยุดทำงาน",
+    "AirDrop stopped":
+        "AirDrop หยุดทำงาน",
+    "Can't receive: {}":
+        "รับไม่ได้: {}",
+    "Receiving stopped: {}":
+        "หยุดรับแล้ว: {}",
+    "the receiver quit.":
+        "ตัวรับปิดไป",
+    "Someone":
+        "ใครบางคน",
+    "From {}":
+        "จาก {}",
+    "Link from {}":
+        "ลิงก์จาก {}",
+    "Received {}":
+        "ได้รับ {}",
+    "From {}, saved to {}":
+        "จาก {} บันทึกไว้ที่ {}",
+    "Open":
+        "เปิด",
+    "Show folder":
+        "แสดงโฟลเดอร์",
+    "{} shared a link":
+        "{} แชร์ลิงก์มา",
+    "Open link":
+        "เปิดลิงก์",
+    "Couldn't receive from {}":
+        "รับจาก {} ไม่สำเร็จ",
+    "Declined AirDrop from {}":
+        "ปฏิเสธ AirDrop จาก {} แล้ว",
+    "Only known devices can send to you right now.":
+        "ตอนนี้เฉพาะอุปกรณ์ที่รู้จักเท่านั้นที่ส่งให้คุณได้",
+    "Known Devices":
+        "อุปกรณ์ที่รู้จัก",
+    "With “Known Devices for 10 minutes”, only these can send to you; others are declined without asking. Devices are recognised by their name, which anyone can copy, so use it where you trust the people around you.":
+        "เมื่อเลือก “อุปกรณ์ที่รู้จักเป็นเวลา 10 นาที” จะมีแค่อุปกรณ์เหล่านี้ที่ส่งให้คุณได้ ส่วนอุปกรณ์อื่นจะถูกปฏิเสธโดยไม่ถาม อุปกรณ์ถูกจำจากชื่อ ซึ่งใครก็ตั้งชื่อเหมือนกันได้ จึงควรใช้ในที่ที่คุณไว้ใจคนรอบข้าง",
+    "No known devices yet.":
+        "ยังไม่มีอุปกรณ์ที่รู้จัก",
+    "Device name, e.g. Jane’s iPhone":
+        "ชื่ออุปกรณ์ เช่น iPhone ของ Jane",
+    "Add":
+        "เพิ่ม",
+    "Done":
+        "เสร็จ",
+    "Forget this device":
+        "ลืมอุปกรณ์นี้",
+    "Add this nearby device":
+        "เพิ่มอุปกรณ์ใกล้เคียงนี้",
+    "Choose Files to Share":
+        "เลือกไฟล์ที่จะแชร์",
+    "Send to {}":
+        "ส่งให้ {}",
+    "Wait for the current transfer":
+        "รอให้การส่งตอนนี้เสร็จก่อน",
+    "Not found: {}":
+        "ไม่พบ: {}",
+    "Waiting…":
+        "กำลังรอ…",
+    "Sending… {}%":
+        "กำลังส่ง… {}%",
+    "Sending…":
+        "กำลังส่ง…",
+    "Declined":
+        "ถูกปฏิเสธ",
+    "Sent":
+        "ส่งแล้ว",
+    "Failed":
+        "ไม่สำเร็จ",
+    "The transfer failed.":
+        "ส่งไม่สำเร็จ",
+    "Couldn't send to {}":
+        "ส่งให้ {} ไม่สำเร็จ",
+    "Share a Link":
+        "แชร์ลิงก์",
+    "Paste or type a web address. It opens on the other device.":
+        "วางหรือพิมพ์ที่อยู่เว็บ ลิงก์จะเปิดบนอีกเครื่อง",
+    "Share":
+        "แชร์",
+    "That doesn't look like a web address.":
+        "ดูไม่เหมือนที่อยู่เว็บ",
+    "Nothing to share":
+        "ไม่มีอะไรให้แชร์",
+    "The clipboard is empty.":
+        "คลิปบอร์ดว่างอยู่",
+    "Text from {}.txt":
+        "ข้อความจาก {}.txt",
+    "Another AirDrop receiver is already running, such as `owly receive` in a terminal or Omdrop. Close it (or run `pkill -x owly`), then turn AirDrop on again.":
+        "มีตัวรับ AirDrop อีกตัวทำงานอยู่แล้ว เช่น `owly receive` ในเทอร์มินัล หรือ Omdrop ปิดตัวนั้นก่อน (หรือรัน `pkill -x owly`) แล้วเปิด AirDrop อีกครั้ง",
+}
+
+
+def system_language():
+    for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        value = os.environ.get(var, "")
+        if value and value not in ("C", "POSIX"):
+            return value.split(":")[0][:2].lower()
+    return "en"
+
+
+def set_language(choice):
+    global TRANSLATIONS
+    code = system_language() if choice not in ("en", "th") else choice
+    TRANSLATIONS = THAI if code == "th" else {}
+
+
+def _(text):
+    """The user's language for a piece of interface text."""
+    return TRANSLATIONS.get(text, text)
+
 APP_ID = "io.github.owly_gui.OwlyGui"
 APP_NAME = "Owly AirDrop"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 BROWSE_SECONDS = 6
 # A device is dropped from the list after this many browse rounds unseen.
 FORGET_AFTER_ROUNDS = 3
@@ -145,6 +418,32 @@ class Settings:
     def name(self, value):
         self._set("name", value)
 
+    @property
+    def known(self):
+        """Devices allowed in "Known Devices" mode, by the name they send."""
+        try:
+            return [n for n in self.kf.get_string_list("main", "known") if n]
+        except GLib.Error:
+            return []
+
+    @known.setter
+    def known(self, names):
+        unique = {}
+        for n in names:
+            if n.strip():
+                unique.setdefault(name_key(n), n.strip())
+        names = sorted(unique.values(), key=str.lower)
+        self.kf.set_string_list("main", "known", names)
+        self._set("updated", "1")  # saves
+
+    @property
+    def language(self):
+        return self._get("language", "auto")
+
+    @language.setter
+    def language(self, value):
+        self._set("language", value)
+
 
 def supports_json(owly):
     """owly 0.5.0 and older have no --json: the app reads their text then."""
@@ -196,8 +495,7 @@ def port_in_use(text):
 def friendly_error(text):
     """owly's error, said for people who don't use a terminal."""
     if port_in_use(text):
-        return ("Another AirDrop receiver is already running, such as `owly receive` in a terminal "
-                "or Omdrop. Close it (or run `pkill -x owly`), then turn AirDrop on again.")
+        return _("Another AirDrop receiver is already running, such as `owly receive` in a terminal or Omdrop. Close it (or run `pkill -x owly`), then turn AirDrop on again.")
     return text
 
 
@@ -363,7 +661,7 @@ def files_label(paths):
     names = [os.path.basename(p) for p in paths]
     if len(names) == 1:
         return names[0]
-    return "{} and {} more".format(names[0], len(names) - 1)
+    return _("{} and {} more").format(names[0], len(names) - 1)
 
 
 def open_uri(uri):
@@ -373,7 +671,7 @@ def open_uri(uri):
         print("owly-gui: can't open", uri, e.message, file=sys.stderr)
 
 
-def choose_files(parent, callback, folder=False, title="Choose Files"):
+def choose_files(parent, callback, folder=False, title=_("Choose Files")):
     """callback(list of paths) after the user picks; not called on cancel."""
     if hasattr(Gtk, "FileDialog"):
         dialog = Gtk.FileDialog(title=title, modal=True)
@@ -422,9 +720,9 @@ def text_window(parent, title, text):
     view.get_buffer().set_text(text)
     scroll = Gtk.ScrolledWindow(vexpand=True)
     scroll.set_child(view)
-    copy = Gtk.Button(label="Copy")
+    copy = Gtk.Button(label=_("Copy"))
     copy.connect("clicked", lambda *_: win.get_clipboard().set(text))
-    close = Gtk.Button(label="Close")
+    close = Gtk.Button(label=_("Close"))
     close.connect("clicked", lambda *_: win.close())
     buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END, margin_top=8, margin_bottom=8, margin_end=8)
     buttons.append(copy)
@@ -616,7 +914,7 @@ class DeviceTile(Gtk.FlowBoxChild):
         self.sub.set_visible(False)
         box.append(self.sub)
         self.set_child(box)
-        self.set_tooltip_text("Click to send files to {}, or drop files here".format(name))
+        self.set_tooltip_text(_("Click to send files to {}, or drop files here").format(name))
 
         drop = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
         drop.connect("drop", self._on_drop)
@@ -644,7 +942,7 @@ class DeviceTile(Gtk.FlowBoxChild):
 class RequestWindow(Gtk.Window):
     """Asks whether to accept one incoming transfer, as AirDrop does."""
 
-    def __init__(self, win, req_id, sender, items, timeout):
+    def __init__(self, win, req_id, sender, items, timeout, known=False):
         super().__init__(title="AirDrop", transient_for=win, modal=False,
                          default_width=360, resizable=False)
         self.win = win
@@ -658,17 +956,17 @@ class RequestWindow(Gtk.Window):
         if len(items) == 1:
             what = "“{}”".format(items[0])
         elif items:
-            what = "{} items".format(len(items))
+            what = _("{} items").format(len(items))
         else:
-            what = "something"
+            what = _("something")
         title = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=34)
-        title.set_markup("<b>{}</b> would like to share {}.".format(
+        title.set_markup(_("<b>{}</b> would like to share {}.").format(
             GLib.markup_escape_text(sender), GLib.markup_escape_text(what)))
         title.add_css_class("owly-request-title")
         box.append(title)
         if len(items) > 1:
             shown = items[:4]
-            text = "\n".join(shown) + ("\n…and {} more".format(len(items) - 4) if len(items) > 4 else "")
+            text = "\n".join(shown) + (_("\n…and {} more").format(len(items) - 4) if len(items) > 4 else "")
             more = Gtk.Label(label=text, justify=Gtk.Justification.CENTER, wrap=True,
                              wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=40)
             more.add_css_class("dim-label")
@@ -678,11 +976,15 @@ class RequestWindow(Gtk.Window):
         self.bar.add_css_class("owly-thin")
         box.append(self.bar)
 
+        self.remember = Gtk.CheckButton(label=_("Remember this device as known"), active=known,
+                                         halign=Gtk.Align.CENTER, visible=not known)
+        box.append(self.remember)
+
         buttons = Gtk.Box(spacing=10, homogeneous=True)
-        decline = Gtk.Button(label="Decline")
+        decline = Gtk.Button(label=_("Decline"))
         decline.add_css_class("owly-pill")
         decline.connect("clicked", lambda *_: win.answer(req_id, False))
-        accept = Gtk.Button(label="Accept")
+        accept = Gtk.Button(label=_("Accept"))
         accept.add_css_class("suggested-action")
         accept.add_css_class("owly-pill")
         accept.connect("clicked", lambda *_: win.answer(req_id, True))
@@ -724,16 +1026,46 @@ class RequestWindow(Gtk.Window):
 
 OFF, STARTING, ON, STOPPING = "off", "starting", "on", "stopping"
 DISCOVERABLE_SECONDS = 10 * 60  # "Everyone for 10 minutes"
+# "Allow me to be discovered by": (mode, seconds, label)
+VIS_OPTIONS = [
+    ("off", 0, "No One"),
+    ("known", 10 * 60, "Known Devices for 10 minutes"),
+    ("everyone", 10 * 60, "Everyone for 10 minutes"),
+    ("everyone", 60 * 60, "Everyone for 1 hour"),
+]
+EXTEND_SECONDS = 10 * 60
 IDLE_SECONDS = 3 * 60  # the radio goes back after this long unused
 SEND_PROGRESS = re.compile(r"^(\d+) / (\d+) bytes$")
+
+
+def name_key(name):
+    """Device names compare alike whatever their apostrophes (owly 0.5.0 shows ’)."""
+    return name.replace("\u2019", "'").replace("\u02bc", "'").strip().casefold()
+
+
+def normalize_url(text):
+    """A web address to share, or None."""
+    text = (text or "").strip()
+    if not text or any(c.isspace() for c in text):
+        return None
+    if text.lower().startswith("www."):
+        text = "https://" + text
+    if not re.match(r"^https?://([^/\s.]+\.[^\s]+|localhost)", text, re.I):
+        return None
+    return text
 
 
 def now():
     return GLib.get_monotonic_time() / 1e6
 
 
+DECLINED = object()  # "the other side said no", as opposed to an error message
+
+
 def clock(seconds):
     seconds = max(0, int(seconds))
+    if seconds >= 3600:
+        return "{}:{:02d}:{:02d}".format(seconds // 3600, seconds // 60 % 60, seconds % 60)
     return "{}:{:02d}".format(seconds // 60, seconds % 60)
 
 
@@ -762,6 +1094,8 @@ class MainWindow(Gtk.ApplicationWindow):
         self.senders = {}  # transfer id -> sender name
         self.pending_files = []
         self.discoverable_until = 0.0
+        self.vis_index = 0  # into VIS_OPTIONS, while discoverable
+        self.pending_urls = []
         self.last_activity = now()
         self.restart_after_stop = False
         self.wifi_mode = None  # from `owly doctor --json`
@@ -785,20 +1119,36 @@ class MainWindow(Gtk.ApplicationWindow):
     def _build(self):
         header = Gtk.HeaderBar()
         self.set_titlebar(header)
-        share = Gtk.Button(tooltip_text="Choose files to share")
+        share = Gtk.MenuButton(tooltip_text=_("Share files, a link or the clipboard"))
         share_box = Gtk.Box(spacing=6)
         share_box.append(Gtk.Image.new_from_icon_name(icon_name("document-send-symbolic", "send-to-symbolic",
                                                                 "mail-send-symbolic")))
-        share_box.append(Gtk.Label(label="Share…"))
+        share_box.append(Gtk.Label(label=_("Share…")))
         share.set_child(share_box)
-        share.connect("clicked", lambda *_: self.share_files())
+        sp = Gtk.Popover()
+        sbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=6, margin_bottom=6,
+                       margin_start=6, margin_end=6)
+        for label, icon, fn in ((_("Files…"), ("text-x-generic-symbolic",), self.share_files),
+                                (_("Link…"), ("web-browser-symbolic", "insert-link-symbolic"), self.share_link),
+                                (_("Clipboard"), ("edit-paste-symbolic",), self.share_clipboard)):
+            b = Gtk.Button()
+            b.add_css_class("flat")
+            row = Gtk.Box(spacing=10)
+            row.append(Gtk.Image.new_from_icon_name(icon_name(*icon)))
+            row.append(Gtk.Label(label=label, xalign=0))
+            b.set_child(row)
+            b.connect("clicked", lambda _b, fn=fn: (sp.popdown(), fn()))
+            sbox.append(b)
+        sp.set_child(sbox)
+        share.set_popover(sp)
+        self.share_button = share
         header.pack_start(share)
 
-        menu = Gtk.MenuButton(icon_name="open-menu-symbolic", tooltip_text="Settings")
+        menu = Gtk.MenuButton(icon_name="open-menu-symbolic", tooltip_text=_("Settings"))
         menu.set_popover(self._build_settings())
         header.pack_end(menu)
 
-        self.received_button = Gtk.MenuButton(tooltip_text="Received files")
+        self.received_button = Gtk.MenuButton(tooltip_text=_("Received files"))
         rb = Gtk.Box(spacing=4)
         rb.append(Gtk.Image.new_from_icon_name(icon_name("folder-download-symbolic", "document-save-symbolic")))
         self.badge = Gtk.Label(visible=False)
@@ -819,10 +1169,11 @@ class MainWindow(Gtk.ApplicationWindow):
         self.banner = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
         bb = Gtk.Box(spacing=10, margin_top=12, margin_start=16, margin_end=16)
         bb.add_css_class("owly-banner")
-        bb.append(Gtk.Image.new_from_icon_name(icon_name("text-x-generic-symbolic", "document-new-symbolic")))
+        self.banner_icon = Gtk.Image.new_from_icon_name(icon_name("text-x-generic-symbolic", "document-new-symbolic"))
+        bb.append(self.banner_icon)
         self.banner_label = Gtk.Label(xalign=0, hexpand=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
         bb.append(self.banner_label)
-        cancel = Gtk.Button(label="Cancel", valign=Gtk.Align.CENTER)
+        cancel = Gtk.Button(label=_("Cancel"), valign=Gtk.Align.CENTER)
         cancel.connect("clicked", lambda *_: self.set_pending([]))
         bb.append(cancel)
         self.banner.set_child(bb)
@@ -849,15 +1200,15 @@ class MainWindow(Gtk.ApplicationWindow):
         self.msg_text = Gtk.Label(justify=Gtk.Justification.CENTER, wrap=True, max_width_chars=46)
         self.msg_text.add_css_class("dim-label")
         self.msg_buttons = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER, margin_top=6)
-        self.look_button = Gtk.Button(label="Look for Devices")
+        self.look_button = Gtk.Button(label=_("Look for Devices"))
         self.look_button.add_css_class("suggested-action")
         self.look_button.add_css_class("owly-pill")
         self.look_button.connect("clicked", lambda *_: self.look_for_devices())
-        self.retry_button = Gtk.Button(label="Try Again")
+        self.retry_button = Gtk.Button(label=_("Try Again"))
         self.retry_button.add_css_class("suggested-action")
         self.retry_button.add_css_class("owly-pill")
         self.retry_button.connect("clicked", lambda *_: self.look_for_devices())
-        self.details_button = Gtk.Button(label="Show Details")
+        self.details_button = Gtk.Button(label=_("Show Details"))
         self.details_button.add_css_class("owly-pill")
         self.details_button.connect("clicked", lambda *_: self.show_log())
         for b in (self.look_button, self.retry_button, self.details_button):
@@ -876,10 +1227,14 @@ class MainWindow(Gtk.ApplicationWindow):
         self.me_label.add_css_class("owly-me-name")
         me.append(self.me_label)
         line = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        line.append(Gtk.Label(label="Allow me to be discovered by:"))
-        self.visibility = Gtk.DropDown.new_from_strings(["No One", "Everyone for 10 minutes"])
+        line.append(Gtk.Label(label=_("Allow me to be discovered by:")))
+        self.visibility = Gtk.DropDown.new_from_strings([_(label) for _m, _s, label in VIS_OPTIONS])
         self.visibility.connect("notify::selected", self._on_visibility)
         line.append(self.visibility)
+        self.extend_button = Gtk.Button(label=_("+10 min"), tooltip_text=_("Stay discoverable 10 minutes longer"))
+        self.extend_button.add_css_class("owly-pill")
+        self.extend_button.connect("clicked", lambda *_: self.extend())
+        line.append(self.extend_button)
         me.append(line)
         self.status_label = Gtk.Label(justify=Gtk.Justification.CENTER, wrap=True, max_width_chars=64)
         self.status_label.add_css_class("owly-status-line")
@@ -888,7 +1243,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.wifi_label.add_css_class("dim-label")
         self.wifi_label.add_css_class("owly-small")
         me.append(self.wifi_label)
-        self.off_button = Gtk.Button(label="Turn Off AirDrop Now", halign=Gtk.Align.CENTER)
+        self.off_button = Gtk.Button(label=_("Turn Off AirDrop Now"), halign=Gtk.Align.CENTER)
         self.off_button.add_css_class("flat")
         self.off_button.add_css_class("owly-link")
         self.off_button.connect("clicked", lambda *_: self.turn_off())
@@ -903,12 +1258,12 @@ class MainWindow(Gtk.ApplicationWindow):
         pop = Gtk.Popover()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, width_request=340,
                       margin_top=10, margin_bottom=10, margin_start=10, margin_end=10)
-        title = Gtk.Label(label="Received", xalign=0)
+        title = Gtk.Label(label=_("Received"), xalign=0)
         title.add_css_class("owly-heading")
         box.append(title)
         self.received_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.received_list.add_css_class("owly-list")
-        empty = Gtk.Label(label="Nothing received yet.")
+        empty = Gtk.Label(label=_("Nothing received yet."))
         empty.add_css_class("dim-label")
         empty.add_css_class("owly-placeholder")
         self.received_list.set_placeholder(empty)
@@ -916,7 +1271,7 @@ class MainWindow(Gtk.ApplicationWindow):
                                     propagate_natural_height=True)
         scroll.set_child(self.received_list)
         box.append(scroll)
-        folder = Gtk.Button(label="Open Received Folder")
+        folder = Gtk.Button(label=_("Open Received Folder"))
         folder.connect("clicked", lambda *_: open_uri(Gio.File.new_for_path(self.settings.folder).get_uri()))
         box.append(folder)
         pop.set_child(box)
@@ -932,24 +1287,40 @@ class MainWindow(Gtk.ApplicationWindow):
         pop = Gtk.Popover()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
                       margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
-        box.append(Gtk.Label(label="Save received files to", xalign=0))
+        box.append(Gtk.Label(label=_("Save received files to"), xalign=0))
         self.folder_button = Gtk.Button()
         self.folder_button.connect("clicked", self._choose_folder)
         box.append(self.folder_button)
-        self.ask_check = Gtk.CheckButton(label="Ask before accepting files", active=self.settings.ask)
+        self.ask_check = Gtk.CheckButton(label=_("Ask before accepting files"), active=self.settings.ask)
         self.ask_check.connect("toggled", lambda c: self._setting_changed("ask", c.get_active()))
         box.append(self.ask_check)
-        box.append(Gtk.Label(label="Name others see", xalign=0))
+        box.append(Gtk.Label(label=_("Name others see"), xalign=0))
         self.name_entry = Gtk.Entry(placeholder_text=GLib.get_host_name(), text=self.settings.name)
         self.name_entry.connect("changed", lambda e: self._setting_changed("name", e.get_text().strip()))
         box.append(self.name_entry)
-        self.apply_note = Gtk.Label(label="Takes effect the next time AirDrop turns on.", xalign=0,
+        self.apply_note = Gtk.Label(label=_("Takes effect the next time AirDrop turns on."), xalign=0,
                                     wrap=True, visible=False)
         self.apply_note.add_css_class("dim-label")
         box.append(self.apply_note)
+        box.append(Gtk.Label(label=_("Language"), xalign=0))
+        codes = [code for code, _name in LANGUAGES]
+        lang = Gtk.DropDown.new_from_strings([_(name) for _code, name in LANGUAGES])
+        lang.set_selected(codes.index(self.settings.language) if self.settings.language in codes else 0)
+        lang_note = Gtk.Label(label=_("Takes effect the next time you open AirDrop."), xalign=0, wrap=True,
+                              visible=False)
+        lang_note.add_css_class("dim-label")
+
+        def lang_changed(dd, _pspec):
+            self.settings.language = codes[dd.get_selected()]
+            lang_note.set_visible(True)
+
+        lang.connect("notify::selected", lang_changed)
+        box.append(lang)
+        box.append(lang_note)
         box.append(Gtk.Separator())
-        for label, fn in (("Check my Wi-Fi card…", self.run_doctor), ("Show log…", self.show_log),
-                          ("About", self.show_about)):
+        for label, fn in ((_("Known Devices…"), self.show_known), (_("Check my Wi-Fi card…"), self.run_doctor),
+                          (_("Show log…"), self.show_log),
+                          (_("About"), self.show_about)):
             b = Gtk.Button(label=label)
             b.add_css_class("flat")
             b.connect("clicked", lambda _b, fn=fn: (pop.popdown(), fn()))
@@ -963,12 +1334,12 @@ class MainWindow(Gtk.ApplicationWindow):
         home = os.path.expanduser("~")
         self.folder_button.set_label("~" + folder[len(home):] if folder.startswith(home) else folder)
 
-    def _choose_folder(self, *_):
+    def _choose_folder(self, *_args):
         def chosen(paths):
             self._setting_changed("folder", paths[0])
             self._update_folder_button()
 
-        choose_files(self, chosen, folder=True, title="Save Received Files To")
+        choose_files(self, chosen, folder=True, title=_("Save Received Files To"))
 
     def _setting_changed(self, key, value):
         setattr(self.settings, key, value)
@@ -1004,36 +1375,35 @@ class MainWindow(Gtk.ApplicationWindow):
         return self.discoverable_until > now()
 
     def render(self):
-        busy = self.state in (STARTING, STOPPING)
         self.radar.set_scanning(self.state == ON)
         self.me_label.set_text(self._my_name())
         self._syncing = True
-        self.visibility.set_selected(1 if self.discoverable else 0)
+        self.visibility.set_selected(self.vis_index if self.discoverable else 0)
+        self.extend_button.set_visible(self.discoverable and self.state != STOPPING)
         self.visibility.set_sensitive(self.owly is not None and self.state != STOPPING)
         self._syncing = False
 
         page, icon, title, text = "message", None, "", ""
         spinner = look = retry = details = False
         if self.owly is None:
-            icon, title = "dialog-warning-symbolic", "Owly isn't installed"
-            text = "This app needs Owly to talk to your Wi-Fi card. Install it from github.com/t4t5/owly, then open AirDrop again."
+            icon, title = "dialog-warning-symbolic", _("Owly isn't installed")
+            text = _("This app needs Owly to talk to your Wi-Fi card. Install it from github.com/t4t5/owly, then open AirDrop again.")
         elif self.state == OFF and self.error:
-            icon, title, text = "dialog-warning-symbolic", "AirDrop couldn't turn on", self.error
+            icon, title, text = "dialog-warning-symbolic", _("AirDrop couldn't turn on"), self.error
             retry = details = True
         elif self.state == OFF:
             icon, title = icon_name(APP_ID, "network-wireless-symbolic"), "AirDrop"
-            text = "Share files instantly with iPhones, iPads and Macs nearby. Drop files here, click Share, or look for devices."
+            text = _("Share files instantly with iPhones, iPads and Macs nearby. Drop files here, click Share, or look for devices.")
             look = True
         elif self.state == STARTING:
-            spinner, title, text = True, "Turning on AirDrop…", ""
+            spinner, title, text = True, _("Turning on AirDrop…"), ""
         elif self.state == STOPPING:
-            spinner, title, text = True, "Turning off AirDrop…", "Giving your Wi-Fi back."
+            spinner, title, text = True, _("Turning off AirDrop…"), _("Giving your Wi-Fi back.")
         elif self.devices:
             page = "devices"
         else:
-            title = "Looking for nearby devices…"
-            text = ("On the iPhone: open Control Centre, press and hold the network buttons, "
-                    "tap AirDrop and choose “Everyone for 10 minutes”.")
+            title = _("Looking for nearby devices…")
+            text = _("On the iPhone: open Control Centre, press and hold the network buttons, tap AirDrop and choose “Everyone for 10 minutes”.")
         self.stack.set_visible_child_name(page)
         if icon:
             self.msg_icon.set_from_icon_name(icon)
@@ -1056,16 +1426,18 @@ class MainWindow(Gtk.ApplicationWindow):
             status, kind = self.notice, "error"
         elif self.state == ON and self.discoverable:
             left = clock(self.discoverable_until - t)
-            if self.receiving:
-                status = "Discoverable by everyone nearby · {} left".format(left)
+            if self.receiving and self.vis_mode == "known":
+                status = _("Only known devices can send to you · {} left").format(left)
+            elif self.receiving:
+                status = _("Discoverable by everyone nearby · {} left").format(left)
             else:
-                status = "Getting ready to receive… · {} left".format(left)
+                status = _("Getting ready to receive… · {} left").format(left)
             kind = "ok"
         elif self.state == ON:
             idle = IDLE_SECONDS - (t - self.last_activity)
-            busy = self.sender or self.queued_send or self.pending_files
-            status = "Ready to send. Nobody can send to you." if busy else \
-                "Ready to send · turns off in {} if unused".format(clock(idle))
+            busy = self.sender or self.queued_send or self.pending_files or self.pending_urls
+            status = _("Ready to send. Nobody can send to you.") if busy else \
+                _("Ready to send · turns off in {} if unused").format(clock(idle))
             kind = None
         else:
             status, kind = "", None
@@ -1078,24 +1450,31 @@ class MainWindow(Gtk.ApplicationWindow):
 
         mode = self.wifi_mode
         if mode in ("shared", "concurrent"):
-            wifi = "Your Wi-Fi stays connected while AirDrop is on."
+            wifi = _("Your Wi-Fi stays connected while AirDrop is on.")
         elif mode:
-            wifi = ("Your Wi-Fi card can't do AirDrop and Wi-Fi at the same time, so Wi-Fi pauses "
-                    "while AirDrop is on and comes back as soon as it turns off.")
+            wifi = _("Your Wi-Fi card can't do AirDrop and Wi-Fi at the same time, so Wi-Fi pauses while AirDrop is on and comes back as soon as it turns off.")
         else:
-            wifi = "Depending on your Wi-Fi card, Wi-Fi may pause while AirDrop is on."
+            wifi = _("Depending on your Wi-Fi card, Wi-Fi may pause while AirDrop is on.")
         self.wifi_label.set_text(wifi)
 
     def _render_banner(self):
-        if self.pending_files:
+        self.banner_icon.set_from_icon_name(
+            icon_name("web-browser-symbolic", "insert-link-symbolic") if self.pending_urls
+            else icon_name("text-x-generic-symbolic", "document-new-symbolic"))
+        if self.pending_urls:
+            url = self.pending_urls[0]
+            self.banner_label.set_markup(_("<b>Share a link</b>\n{}").format(
+                GLib.markup_escape_text(url if len(url) < 60 else url[:57] + "…")))
+        elif self.pending_files:
             n = len(self.pending_files)
-            what = "“{}”".format(os.path.basename(self.pending_files[0])) if n == 1 else "{} files".format(n)
-            self.banner_label.set_markup("<b>Share {}</b>\nClick a device below to send.".format(
+            what = "“{}”".format(os.path.basename(self.pending_files[0])) if n == 1 else _("{} files").format(n)
+            self.banner_label.set_markup(_("<b>Share {}</b>\nClick a device below to send.").format(
                 GLib.markup_escape_text(what)))
-        self.banner.set_reveal_child(bool(self.pending_files))
+        self.banner.set_reveal_child(bool(self.pending_files or self.pending_urls))
 
-    def set_pending(self, paths):
+    def set_pending(self, paths, urls=()):
         self.pending_files = list(paths)
+        self.pending_urls = list(urls)
         self.touch()
         self._render_banner()
         self._render_status()
@@ -1108,8 +1487,9 @@ class MainWindow(Gtk.ApplicationWindow):
         if self.state == ON:
             if self.discoverable_until and t >= self.discoverable_until:
                 self.discoverable_until = 0.0
+                self.vis_index = 0
                 self._stop_receiver()
-                self.notify_user("AirDrop", "Receiving turned off after 10 minutes.")
+                self.notify_user("AirDrop", _("Receiving is off again. Nobody can send to you now."))
                 self.render()
             self._maybe_stop()
         if self.state in (STARTING, ON):
@@ -1118,7 +1498,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
     def _maybe_stop(self):
         if (self.state == ON and not self.discoverable and not self.sender and not self.queued_send
-                and not self.pending_files and not self.requests
+                and not self.pending_files and not self.pending_urls and not self.requests
                 and now() - self.last_activity >= IDLE_SECONDS):
             self.log.append("--- unused for a while: turning off to give the Wi-Fi back")
             self.stop()
@@ -1130,32 +1510,97 @@ class MainWindow(Gtk.ApplicationWindow):
                 self.log.append("[{}] {}".format(name, line))
         proc._logged = len(proc.stderr_lines)
 
+    def show_known(self):
+        win = Gtk.Window(title=_("Known Devices"), transient_for=self, modal=True, default_width=420)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
+                      margin_top=16, margin_bottom=16, margin_start=16, margin_end=16)
+        info = Gtk.Label(wrap=True, xalign=0, max_width_chars=48, label=_("With “Known Devices for 10 minutes”, only these can send to you; others are declined without asking. Devices are recognised by their name, which anyone can copy, so use it where you trust the people around you."))
+        info.add_css_class("dim-label")
+        box.append(info)
+        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        listbox.add_css_class("owly-list")
+        empty = Gtk.Label(label=_("No known devices yet."))
+        empty.add_css_class("dim-label")
+        empty.add_css_class("owly-placeholder")
+        listbox.set_placeholder(empty)
+        box.append(listbox)
+        add_line = Gtk.Box(spacing=6)
+        entry = Gtk.Entry(hexpand=True, placeholder_text=_("Device name, e.g. Jane’s iPhone"))
+        add = Gtk.Button(label=_("Add"))
+        add_line.append(entry)
+        add_line.append(add)
+        box.append(add_line)
+        nearby = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3)
+        box.append(nearby)
+        close = Gtk.Button(label=_("Done"), halign=Gtk.Align.END)
+        close.add_css_class("suggested-action")
+        close.connect("clicked", lambda *_: win.close())
+        box.append(close)
+        win.set_child(box)
+
+        def forget(name):
+            self.settings.known = [k for k in self.settings.known if k != name]
+            refill()
+
+        def add_name(name):
+            if name.strip():
+                self.settings.known = self.settings.known + [name]
+            entry.set_text("")
+            refill()
+
+        def refill():
+            while listbox.get_first_child():
+                listbox.remove(listbox.get_first_child())
+            for name in self.settings.known:
+                row = Gtk.Box(spacing=10, margin_top=2, margin_bottom=2)
+                row.append(Avatar(name, device_icon(name), size=28))
+                row.append(Gtk.Label(label=name, xalign=0, hexpand=True))
+                rm = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Forget this device"))
+                rm.add_css_class("flat")
+                rm.connect("clicked", lambda _b, n=name: forget(n))
+                row.append(rm)
+                listbox.append(row)
+            while nearby.get_first_child():
+                nearby.remove(nearby.get_first_child())
+            for tile in self.devices.values():
+                if name_key(tile.name) not in {name_key(k) for k in self.settings.known}:
+                    b = Gtk.Button(label="+ " + tile.name, tooltip_text=_("Add this nearby device"))
+                    b.add_css_class("owly-pill")
+                    b.connect("clicked", lambda _b, n=tile.name: add_name(n))
+                    nearby.append(b)
+
+        add.connect("clicked", lambda *_: add_name(entry.get_text()))
+        entry.connect("activate", lambda *_: add_name(entry.get_text()))
+        refill()
+        win.present()
+        return win
+
     def show_log(self):
         for name, proc in (("radio", self.radio), ("receive", self.receiver),
                            ("browse", self.browser), ("send", self.sender)):
             if proc:
                 self._record(name, proc)
-        text_window(self, "Log", "\n".join(self.log[-500:]) or "Nothing logged yet.")
+        text_window(self, _("Log"), "\n".join(self.log[-500:]) or _("Nothing logged yet."))
 
     def run_doctor(self):
         if not self.owly:
             return
-        win = text_window(self, "Wi-Fi card check", "Checking…")
+        win = text_window(self, _("Wi-Fi card check"), _("Checking…"))
 
         def done(proc):
-            text = "\n".join(proc.stdout_lines + proc.stderr_lines).strip() or "No output."
+            text = "\n".join(proc.stdout_lines + proc.stderr_lines).strip() or _("No output.")
             win.get_child().get_first_child().get_child().get_buffer().set_text(text)
 
         try:
             Proc([self.owly, "doctor"], on_exit=done)
         except GLib.Error as e:
             win.close()
-            text_window(self, "Wi-Fi card check", e.message)
+            text_window(self, _("Wi-Fi card check"), e.message)
 
     def show_about(self):
         Gtk.AboutDialog(transient_for=self, modal=True, program_name=APP_NAME, version=VERSION,
                         logo_icon_name=APP_ID,
-                        comments="AirDrop for Linux, on top of Owly.",
+                        comments=_("AirDrop for Linux, on top of Owly."),
                         website="https://github.com/t4t5/owly", license_type=Gtk.License.MIT_X11).present()
 
     # ---- turning the radio on and off
@@ -1163,12 +1608,28 @@ class MainWindow(Gtk.ApplicationWindow):
     def _on_visibility(self, dropdown, _pspec):
         if self._syncing:
             return
-        self.set_discoverable(dropdown.get_selected() == 1)
+        self.set_visibility(dropdown.get_selected())
+
+    @property
+    def vis_mode(self):
+        return VIS_OPTIONS[self.vis_index][0] if self.discoverable else "off"
 
     def set_discoverable(self, on):
+        self.set_visibility(2 if on else 0)
+
+    def extend(self):
+        if self.discoverable:
+            self.discoverable_until += EXTEND_SECONDS
+            self.touch()
+            self._render_status()
+
+    def set_visibility(self, index):
         self.touch()
+        mode, seconds, _label = VIS_OPTIONS[index]
+        on = mode != "off"
+        self.vis_index = index if on else 0
         if on:
-            self.discoverable_until = now() + DISCOVERABLE_SECONDS
+            self.discoverable_until = now() + seconds
             self.notice = None
             if self.state == OFF:
                 self.start()
@@ -1230,7 +1691,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self._ensure_receiver()
         self._browse_soon(0)
         self.render()
-        if self.pending_files:
+        if self.pending_files or self.pending_urls:
             self.present()
 
     def _on_radio_exit(self, proc):
@@ -1242,13 +1703,13 @@ class MainWindow(Gtk.ApplicationWindow):
         if was == STOPPING or self.closing:
             self._stopped()
             return
-        error = friendly_error(proc.last_error() or "The radio stopped.")
+        error = friendly_error(proc.last_error() or _("The radio stopped."))
         self._teardown()
         self.state = OFF
         self.discoverable_until = 0.0
         self.error = error
         self.render()
-        self.notify_user("AirDrop stopped", error)
+        self.notify_user(_("AirDrop stopped"), error)
 
     def _ensure_receiver(self):
         if self.state != ON or not self.discoverable or self.receiver is not None:
@@ -1258,8 +1719,6 @@ class MainWindow(Gtk.ApplicationWindow):
         argv = self._owly_args("receive", "--dir", folder)
         if not self.legacy:
             argv.insert(2, "--json")
-        if not self.settings.ask:
-            argv.append("--accept")
         self.receiving = False
         try:
             if self.legacy:
@@ -1271,7 +1730,7 @@ class MainWindow(Gtk.ApplicationWindow):
         except GLib.Error as e:
             self.receiver = None
             self.discoverable_until = 0.0
-            self.notice = "Can't receive: " + e.message
+            self.notice = _("Can't receive: {}").format(e.message)
             self.render()
 
     def _stop_receiver(self):
@@ -1295,7 +1754,7 @@ class MainWindow(Gtk.ApplicationWindow):
             return
         # Receiving stopped by itself; sending still works.
         self.discoverable_until = 0.0
-        self.notice = "Receiving stopped: " + friendly_error(proc.last_error() or "the receiver quit.")
+        self.notice = _("Receiving stopped: {}").format(friendly_error(proc.last_error() or _("the receiver quit.")))
         self.render()
 
     def stop(self, error=None):
@@ -1346,20 +1805,28 @@ class MainWindow(Gtk.ApplicationWindow):
             self.receiving = True
             self.render()
         elif kind == "request":
-            sender = str(ev.get("sender") or "Someone")
+            sender = str(ev.get("sender") or _("Someone"))
             items = [str(i) for i in ev.get("items") or []]
             self.senders[req_id] = sender
+            known = name_key(sender) in {name_key(k) for k in self.settings.known}
+            if self.vis_mode == "known" and not known:
+                self.log.append("--- declined {}: not a known device".format(sender))
+                self._reply(req_id, False)
+                self.notify_user(_("Declined AirDrop from {}").format(sender),
+                                 _("Only known devices can send to you right now."), always=True)
+                return
             if not self.settings.ask:
-                return  # --accept: owly accepts it already
-            win = RequestWindow(self, req_id, sender, items, int(ev.get("timeout") or 15))
+                self._reply(req_id, True)
+                return
+            win = RequestWindow(self, req_id, sender, items, int(ev.get("timeout") or 15), known)
             self.requests[req_id] = win
             win.present()
-            n = Gio.Notification.new("{} would like to share {}".format(
-                sender, files_label(items) if items else "something"))
+            n = Gio.Notification.new(_("{} would like to share {}").format(
+                sender, files_label(items) if items else _("something")))
             n.set_body("AirDrop")
             n.set_priority(Gio.NotificationPriority.HIGH)
-            n.add_button_with_target("Decline", "app.answer", GLib.Variant("(xb)", (req_id, False)))
-            n.add_button_with_target("Accept", "app.answer", GLib.Variant("(xb)", (req_id, True)))
+            n.add_button_with_target(_("Decline"), "app.answer", GLib.Variant("(xb)", (req_id, False)))
+            n.add_button_with_target(_("Accept"), "app.answer", GLib.Variant("(xb)", (req_id, True)))
             n.set_default_action("app.activate")
             self.app.send_notification("request-{}".format(req_id), n)
         elif kind == "withdrawn":
@@ -1367,36 +1834,44 @@ class MainWindow(Gtk.ApplicationWindow):
         elif kind == "received":
             self._close_request(req_id)
             paths = [str(p) for p in ev.get("paths") or []]
-            sender = self.senders.get(req_id, "Someone")
+            sender = self.senders.get(req_id, _("Someone"))
             for path in paths:
-                self._add_received(os.path.basename(path), "From " + sender, Gio.File.new_for_path(path).get_uri())
+                self._add_received(os.path.basename(path), _("From {}").format(sender), Gio.File.new_for_path(path).get_uri())
             if paths:
-                n = Gio.Notification.new("Received {}".format(files_label(paths)))
-                n.set_body("From {}, saved to {}".format(sender, os.path.dirname(paths[0])))
-                n.add_button_with_target("Open", "app.open-uri",
+                n = Gio.Notification.new(_("Received {}").format(files_label(paths)))
+                n.set_body(_("From {}, saved to {}").format(sender, os.path.dirname(paths[0])))
+                n.add_button_with_target(_("Open"), "app.open-uri",
                                          GLib.Variant("s", Gio.File.new_for_path(paths[0]).get_uri()))
-                n.add_button_with_target("Show folder", "app.open-uri",
+                n.add_button_with_target(_("Show folder"), "app.open-uri",
                                          GLib.Variant("s", Gio.File.new_for_path(os.path.dirname(paths[0])).get_uri()))
                 self.app.send_notification("received-{}".format(req_id), n)
         elif kind == "urls":
             self._close_request(req_id)
-            sender = self.senders.get(req_id, "Someone")
+            sender = self.senders.get(req_id, _("Someone"))
             for url in [str(u) for u in ev.get("urls") or []]:
-                self._add_received(url, "Link from " + sender, url)
-                n = Gio.Notification.new("{} shared a link".format(sender))
+                self._add_received(url, _("Link from {}").format(sender), url)
+                n = Gio.Notification.new(_("{} shared a link").format(sender))
                 n.set_body(url)
-                n.add_button_with_target("Open link", "app.open-uri", GLib.Variant("s", url))
+                n.add_button_with_target(_("Open link"), "app.open-uri", GLib.Variant("s", url))
                 self.app.send_notification("url-{}".format(req_id), n)
         elif kind == "failed":
             self._close_request(req_id)
-            sender = self.senders.get(req_id, "Someone")
-            self.notify_user("Couldn't receive from {}".format(sender), str(ev.get("reason") or "unknown error"),
+            sender = self.senders.get(req_id, _("Someone"))
+            self.notify_user(_("Couldn't receive from {}").format(sender), str(ev.get("reason") or "unknown error"),
                              always=True)
 
     def answer(self, req_id, accept):
-        if req_id not in self.requests:
+        win = self.requests.get(req_id)
+        if win is None:
             return
+        if accept and win.remember.get_active():
+            sender = self.senders.get(req_id)
+            if sender:
+                self.settings.known = self.settings.known + [sender]
         self._close_request(req_id)
+        self._reply(req_id, accept)
+
+    def _reply(self, req_id, accept):
         self.touch()
         if not self.receiver:
             return
@@ -1426,11 +1901,11 @@ class MainWindow(Gtk.ApplicationWindow):
         labels.append(t)
         labels.append(s)
         box.append(labels)
-        button = Gtk.Button(label="Open", valign=Gtk.Align.CENTER)
+        button = Gtk.Button(label=_("Open"), valign=Gtk.Align.CENTER)
         button.connect("clicked", lambda *_: open_uri(uri))
         box.append(button)
         if not is_link:
-            folder = Gtk.Button(icon_name="folder-open-symbolic", valign=Gtk.Align.CENTER, tooltip_text="Show folder")
+            folder = Gtk.Button(icon_name="folder-open-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("Show folder"))
             folder.connect("clicked", lambda *_: open_uri(Gio.File.new_for_uri(uri).get_parent().get_uri()))
             box.append(folder)
         row.set_child(box)
@@ -1475,7 +1950,7 @@ class MainWindow(Gtk.ApplicationWindow):
             # It waits 15 s; close our prompt a little sooner so a late
             # answer can't reach the next request.
             ev({"event": "request", "id": self._legacy_id,
-                "sender": self.senders.get(self._legacy_id, "Someone"), "items": items, "timeout": 13})
+                "sender": self.senders.get(self._legacy_id, _("Someone")), "items": items, "timeout": 13})
         elif line.strip() in ("timed out", "the request was withdrawn"):
             self._legacy_items = None
             ev({"event": "withdrawn", "id": self._legacy_id})
@@ -1559,9 +2034,9 @@ class MainWindow(Gtk.ApplicationWindow):
         if gone:
             self.render()
         if self.queued_send:
-            tile, paths = self.queued_send
+            tile, paths, urls = self.queued_send
             self.queued_send = None
-            self._start_send(tile, paths)
+            self._start_send(tile, paths, urls)
         else:
             self._browse_soon(1 if proc.success else 5)
 
@@ -1569,43 +2044,53 @@ class MainWindow(Gtk.ApplicationWindow):
 
     def share_files(self):
         """Share…: pick files, then a device."""
-        choose_files(self, self.add_files, title="Choose Files to Share")
+        choose_files(self, self.add_files, title=_("Choose Files to Share"))
 
     def on_device_chosen(self, tile):
         if not isinstance(tile, DeviceTile) or self.sender or self.queued_send:
             return
         self.touch()
-        if self.pending_files:
+        if self.pending_urls:
+            urls = self.pending_urls
+            self.set_pending([])
+            self.send_files(tile, [], urls)
+        elif self.pending_files:
             paths = self.pending_files
             self.set_pending([])
             self.send_files(tile, paths)
         else:
             choose_files(self, lambda paths: self.send_files(tile, paths),
-                         title="Send to {}".format(tile.name))
+                         title=_("Send to {}").format(tile.name))
 
-    def send_files(self, tile, paths):
+    def send_files(self, tile, paths, urls=()):
         if self.state != ON:
             return
         self.touch()
         if self.sender or self.queued_send:
-            tile.set_status("Wait for the current transfer", "error")
+            tile.set_status(_("Wait for the current transfer"), "error")
             return
         missing = [p for p in paths if not os.path.exists(p)]
+        if not paths and not urls:
+            return
         if missing:
-            tile.set_status("Not found: " + files_label(missing), "error")
+            tile.set_status(_("Not found: {}").format(files_label(missing)), "error")
             return
         tile.set_sending(True)
         tile.avatar.set_state(spinning=True)
-        tile.set_status("Waiting…")
+        tile.set_status(_("Waiting…"))
         if self.browser:
             # Browsing and sending both look for receivers: one at a time.
-            self.queued_send = (tile, paths)
+            self.queued_send = (tile, paths, urls)
             self.browser.stop(signal.SIGINT, grace=3)
         else:
-            self._start_send(tile, paths)
+            self._start_send(tile, paths, urls)
 
-    def _start_send(self, tile, paths):
-        argv = self._owly_args("send", "--to", tile.dev_id) + ["--"] + list(paths)
+    def _start_send(self, tile, paths, urls=()):
+        argv = self._owly_args("send", "--to", tile.dev_id)
+        for url in urls:
+            argv += ["--url", url]
+        argv += ["--"] + list(paths)
+        paths = list(paths) or list(urls)
         try:
             self.sender = Proc(argv, on_exit=lambda p: self._on_send_exit(p, tile, paths),
                                on_line=lambda s, l: self._on_send_line(tile, s, l))
@@ -1619,12 +2104,12 @@ class MainWindow(Gtk.ApplicationWindow):
             sent, total = int(m.group(1)), int(m.group(2))
             if total:
                 tile.avatar.set_state(progress=sent / total)
-                tile.set_status("Sending… {}%".format(int(100 * sent / total)))
+                tile.set_status(_("Sending… {}%").format(int(100 * sent / total)))
         elif line == "accepted":
             tile.avatar.set_state(progress=0.0)
-            tile.set_status("Sending…")
+            tile.set_status(_("Sending…"))
         elif line.startswith("sending to "):
-            tile.set_status("Waiting…")
+            tile.set_status(_("Waiting…"))
 
     def _on_send_exit(self, proc, tile, paths):
         self._record("send", proc)
@@ -1634,7 +2119,7 @@ class MainWindow(Gtk.ApplicationWindow):
         error = proc.last_error()
         outcome = proc.stdout_lines[-1].strip() if proc.stdout_lines else ""
         if outcome == "declined":
-            error = "Declined"
+            error = DECLINED
         elif outcome.startswith("failed:"):
             error = outcome[len("failed:"):].strip()
         self._send_finished(tile, proc.success, error, paths)
@@ -1644,13 +2129,16 @@ class MainWindow(Gtk.ApplicationWindow):
         self.touch()
         if ok:
             tile.avatar.set_state(ring=GREEN)
-            tile.set_status("Sent", "ok")
+            tile.set_status(_("Sent"), "ok")
             tile.last_seen = self.browse_round
         elif self.state == ON:
             tile.avatar.set_state(ring=RED)
-            tile.set_status(error if error == "Declined" else "Failed", "error")
-            tile.set_tooltip_text(error or "The transfer failed.")
-            self.notify_user("Couldn't send to {}".format(tile.name), error or "The transfer failed.")
+            declined = error is DECLINED
+            if declined:
+                error = _("Declined")
+            tile.set_status(_("Declined") if declined else _("Failed"), "error")
+            tile.set_tooltip_text(error or _("The transfer failed."))
+            self.notify_user(_("Couldn't send to {}").format(tile.name), error or _("The transfer failed."))
 
         def clear():
             if not tile.sending:
@@ -1672,6 +2160,87 @@ class MainWindow(Gtk.ApplicationWindow):
         self.set_pending(paths)
         self.present()
         self.look_for_devices()
+
+    def add_url(self, url):
+        self.set_pending([], [url])
+        self.present()
+        self.look_for_devices()
+
+    def share_link(self):
+        win = Gtk.Window(title=_("Share a Link"), transient_for=self, modal=True, default_width=420)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
+                      margin_top=16, margin_bottom=16, margin_start=16, margin_end=16)
+        box.append(Gtk.Label(label=_("Paste or type a web address. It opens on the other device."), xalign=0,
+                             wrap=True))
+        entry = Gtk.Entry(placeholder_text="https://…", activates_default=True)
+        box.append(entry)
+        error = Gtk.Label(xalign=0, visible=False)
+        error.add_css_class("owly-status-error")
+        box.append(error)
+        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+        cancel = Gtk.Button(label=_("Cancel"))
+        cancel.connect("clicked", lambda *_: win.close())
+        ok = Gtk.Button(label=_("Share"))
+        ok.add_css_class("suggested-action")
+        buttons.append(cancel)
+        buttons.append(ok)
+        box.append(buttons)
+        win.set_child(box)
+        win.set_default_widget(ok)
+
+        def go(*_args):
+            url = normalize_url(entry.get_text())
+            if not url:
+                error.set_text(_("That doesn't look like a web address."))
+                error.set_visible(True)
+                return
+            win.close()
+            self.add_url(url)
+
+        ok.connect("clicked", go)
+        win.present()
+        return win, entry, ok
+
+    def share_clipboard(self):
+        clipboard = self.get_clipboard()
+        if clipboard.get_formats().contain_gtype(Gdk.FileList):
+            def got_files(cb, res):
+                try:
+                    value = cb.read_value_finish(res)
+                except GLib.Error:
+                    return
+                paths = [f.get_path() for f in value.get_files() if f.get_path()]
+                if paths:
+                    self.add_files(paths)
+
+            clipboard.read_value_async(Gdk.FileList, GLib.PRIORITY_DEFAULT, None, got_files)
+            return
+
+        def got_text(cb, res):
+            try:
+                text = cb.read_text_finish(res)
+            except GLib.Error:
+                text = None
+            self.share_text(text)
+
+        clipboard.read_text_async(None, got_text)
+
+    def share_text(self, text):
+        """A link goes as a link; other text as a .txt file, which an iPhone opens in Files."""
+        if not text or not text.strip():
+            self.notify_user(_("Nothing to share"), _("The clipboard is empty."), always=True)
+            return
+        stripped = text.strip()
+        url = normalize_url(stripped)
+        if url and stripped.lower().startswith(("http://", "https://", "www.")):
+            self.add_url(url)
+            return
+        folder = os.path.join(GLib.get_user_cache_dir(), "owly-gui")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, _("Text from {}.txt").format(self._my_name()))
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        self.add_files([path])
 
     # ---- misc
 
@@ -1759,6 +2328,7 @@ def main():
     if "--help" in sys.argv or "-h" in sys.argv:
         print(__doc__.strip())
         return 0
+    set_language(Settings().language)
     return App().run(sys.argv)
 
 
