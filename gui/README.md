@@ -6,16 +6,27 @@ that works like AirDrop. It's a small app on top of
 
 - **Nearby devices** appear as round pictures on a blue radar. Drop files on
   one, or click it, to send. A ring shows how far the transfer has got.
-- **Allow me to be discovered by: No One / Everyone for 10 minutes**, as on
-  an iPhone. While it's on, iPhones can send to you. Incoming files pop up
-  with **Accept** / **Decline** and end up in the **Received** list (the
-  download button at the top).
-- **Share…** picks files to send. You can also right-click files in your
-  file manager and choose **Send with AirDrop**.
+- **Allow me to be discovered by**, as on an iPhone:
+  - **No One**: you can send, but nobody can send to you.
+  - **Known Devices for 10 minutes**: only devices you've told it to
+    remember can send to you; others are declined without asking (like
+    "Contacts Only"). Tick **Remember this device** when you accept from
+    someone, or add names under the menu, then **Known Devices…**.
+  - **Everyone for 10 minutes** and **Everyone for 1 hour**.
+  - **+10 min** adds ten minutes without starting again.
+
+  Incoming files pop up with **Accept** / **Decline** and end up in the
+  **Received** list (the download button at the top).
+- **Share…** sends **Files…**, a **Link…** (it opens on the iPhone), or
+  whatever is on the **Clipboard**: a copied link goes as a link, copied text
+  as a .txt file, copied files as files. You can also right-click files in
+  your file manager and choose **Send with AirDrop**.
+- **In English or Thai (ภาษาไทย)**, following your system language. To choose
+  one, open the menu and set **Language**.
 - **Your Wi-Fi is borrowed only while you're using AirDrop.** The radio turns
-  on for "Everyone for 10 minutes" or while you share. It turns itself off
-  when the 10 minutes end, or after 3 minutes unused, and your Wi-Fi comes
-  back. **Turn Off AirDrop Now** gives it back at once.
+  on while you're discoverable or sharing. It turns itself off when the time
+  runs out, or after 3 minutes unused, and your Wi-Fi comes back. **Turn Off
+  AirDrop Now** gives it back at once.
 
 ### About your Wi-Fi
 
@@ -51,8 +62,11 @@ To remove it: `./install.sh --uninstall`.
    - Dolphin (KDE): right-click, then **Send with AirDrop**.
    - Files/Nautilus (GNOME) and Nemo: right-click, then **Scripts**, then **Send with AirDrop**.
 3. **To receive:** set **Allow me to be discovered by** to **Everyone for 10
-   minutes**. On the iPhone, tap Share, then AirDrop, then your computer's
-   name, and click **Accept** on the computer.
+   minutes** (or 1 hour, or Known Devices). On the iPhone, tap Share, then
+   AirDrop, then your computer's name, and click **Accept** on the computer.
+
+Known devices are recognised by the name they send, which anyone can copy, so
+use **Known Devices** where you trust the people around you.
 
 Closing the window turns AirDrop off and gives your Wi-Fi back.
 
